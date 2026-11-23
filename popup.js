@@ -3,7 +3,7 @@ const KOFI_URL = 'https://ko-fi.com/chaseos';
 const REVIEW_URLS = {
   chrome: 'https://chromewebstore.google.com/detail/simple-video-speed-contro/kcjfpmjkbkhgojilpihplkedadndnked/reviews',
   edge: 'https://microsoftedge.microsoft.com/addons/detail/simple-video-speed-contro/mnmagmdfgdjhbfkdnonnhkfnbnjpehja',
-  firefox: 'https://addons.mozilla.org/firefox/addon/simple-video-speed-controller/reviews/',
+  firefox: 'https://addons.mozilla.org/firefox/addon/simple-video-speed-controller/',
   opera: 'https://addons.opera.com/extensions/details/simple-video-speed-controller/',
   whale: 'https://store.whale.naver.com/detail/fkcbnblnjclbfnkkhnmoaelklgfiigbc'
 };
