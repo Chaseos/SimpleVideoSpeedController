@@ -202,12 +202,17 @@ function createContentHarness(platform = 'Win32', uiLocale = '', savedSpeed = 1,
   const documentListeners = new Map();
   const windowListeners = new Map();
   const storageListeners = [];
+  const dispatchedEvents = [];
   let toastElement;
-  const makeVideo = () => ({
-    playbackRate: 1,
-    listeners: new Map(),
+  class HTMLMediaElement {
+    constructor() {
+      this.playbackRate = 1;
+      this.isConnected = true;
+      this.listeners = new Map();
+    }
     addEventListener(type, listener) { this.listeners.set(type, listener); }
-  });
+  }
+  const makeVideo = () => new HTMLMediaElement();
   const video = Object.assign(makeVideo(), options.video);
   const videos = [video];
   const timers = new Map();
@@ -232,9 +237,12 @@ function createContentHarness(platform = 'Win32', uiLocale = '', savedSpeed = 1,
     },
     createElement: makeElement,
     querySelector: () => null,
-    querySelectorAll: selector => selector === 'video' ? videos : [],
+    querySelectorAll: selector => selector === 'video, audio' ? videos : [],
     addEventListener(type, listener) {
       documentListeners.set(type, listener);
+    },
+    dispatchEvent(event) {
+      dispatchedEvents.push(event.type);
     }
   };
   const window = {
@@ -269,6 +277,8 @@ function createContentHarness(platform = 'Win32', uiLocale = '', savedSpeed = 1,
     console: { log() {}, error() {} },
     document,
     window,
+    Event: class { constructor(type) { this.type = type; } },
+    HTMLMediaElement,
     navigator: { platform },
     MutationObserver: class {
       constructor(callback) { mutationCallback = callback; }
@@ -294,6 +304,10 @@ function createContentHarness(platform = 'Win32', uiLocale = '', savedSpeed = 1,
   return {
     video,
     videos,
+    dispatchedEvents,
+    makeMedia: properties => Object.assign(makeVideo(), properties),
+    announceDetached: relatedTarget =>
+      documentListeners.get('simple-video-speed-controller:detached-media')({ relatedTarget }),
     flushTimers(delay) {
       for (const [id, timer] of [...timers]) {
         if (timer.delay === delay) {
@@ -434,6 +448,49 @@ test('speed lock recovers when a player changes playbackRate or starts playback 
   assert.equal(added.playbackRate, 4);
   harness.message({ action: 'clearTemporaryBoost', sessionId: 'fixture' });
   assert.deepEqual(harness.videos.map(video => video.playbackRate), [2, 2]);
+});
+
+test('media playing outside the document gets the speed until it ends or joins the document', async () => {
+  const harness = createContentHarness('MacIntel', 'en', 1.5);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(harness.dispatchedEvents, ['simple-video-speed-controller:request-detached-media']);
+
+  const detached = harness.makeMedia({ isConnected: false });
+  harness.announceDetached(detached);
+  harness.announceDetached(detached);
+  assert.equal(detached.playbackRate, 1.5);
+
+  harness.message({ action: 'setSpeed', speed: 2 });
+  assert.equal(detached.playbackRate, 2);
+  detached.playbackRate = 1;
+  detached.listeners.get('ratechange')({ target: detached });
+  assert.equal(detached.playbackRate, 2);
+
+  detached.listeners.get('ended')();
+  harness.message({ action: 'setSpeed', speed: 3 });
+  assert.equal(detached.playbackRate, 2);
+  harness.announceDetached(detached);
+  assert.equal(detached.playbackRate, 3);
+
+  // Once in the document, the document search owns it.
+  detached.isConnected = true;
+  harness.videos.push(detached);
+  harness.message({ action: 'setSpeed', speed: 4 });
+  assert.deepEqual(harness.videos.map(video => video.playbackRate), [4, 4]);
+});
+
+test('only media elements announced from the page are taken', async () => {
+  const harness = createContentHarness('MacIntel', 'en', 2);
+  await new Promise(resolve => setImmediate(resolve));
+  const notMedia = { playbackRate: 1, isConnected: false, addEventListener() {} };
+  harness.announceDetached(notMedia);
+  harness.announceDetached(null);
+  const connected = harness.makeMedia({ isConnected: true });
+  harness.announceDetached(connected);
+  harness.message({ action: 'setSpeed', speed: 3 });
+  assert.equal(notMedia.playbackRate, 1);
+  assert.equal(connected.playbackRate, 1);
+  assert.deepEqual(harness.videos.map(video => video.playbackRate), [3]);
 });
 
 test('at 1x the site keeps control of its own playback rate', async () => {

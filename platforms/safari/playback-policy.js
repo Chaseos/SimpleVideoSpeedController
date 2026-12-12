@@ -23,7 +23,7 @@ function safariPlaybackPolicy(operation, value) {
   }
 
   function findVideos(root) {
-    const videos = Array.from(root.querySelectorAll('video'));
+    const videos = Array.from(root.querySelectorAll('video, audio'));
     for (const element of root.querySelectorAll('*')) {
       if (element.shadowRoot) videos.push(...findVideos(element.shadowRoot));
     }

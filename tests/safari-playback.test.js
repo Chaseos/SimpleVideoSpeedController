@@ -11,7 +11,7 @@ function video(currentSrc, extra = {}) {
 }
 
 function tree(videos, children = []) {
-  return { querySelectorAll: selector => selector === 'video' ? videos : children };
+  return { querySelectorAll: selector => selector === 'video, audio' ? videos : children };
 }
 
 test('native HLS requires evidence from the loaded source, not browser support or page requests', () => {

@@ -29,6 +29,7 @@ const chromeRuntimeFiles = [
   'kofi_symbol.svg',
   'localization.js',
   'manifest.json',
+  'page-media.js',
   'popup-polish.css',
   'popup.html',
   'popup.js',
@@ -266,6 +267,9 @@ function createSafariManifest() {
     manifest.permissions.push('scripting');
   }
   manifest.host_permissions = ['<all_urls>'];
+  // Safari's manifest content scripts only gain world MAIN after the app's
+  // iOS 16 / macOS 13 minimum, so off-document media detection stays off there.
+  manifest.content_scripts = manifest.content_scripts.filter(script => script.world !== 'MAIN');
   manifest.content_scripts[0].js.unshift('playback-policy.js');
   manifest.icons = {
     16: 'icon-16.png',

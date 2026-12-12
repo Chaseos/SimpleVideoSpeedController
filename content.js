@@ -38,6 +38,7 @@ let toastTimeout;
 let storageDebounceTimer;
 let reportedBadgeSpeed = null;
 const monitoredVideos = new WeakSet();
+const detachedMedia = new Set();
 const clearedBoostSessionIds = new Set();
 const pressedBoostKeys = new Set();
 const shortcutConfig = VideoSpeedShortcuts.getShortcutConfig(navigator);
@@ -89,17 +90,35 @@ function getDomain() {
 }
 
 /**
- * Recursively find all video elements, including those inside shadow DOMs
+ * Recursively find all video and audio elements, including those inside shadow DOMs
  */
 function getAllVideos(root = document) {
-  let videos = Array.from(root.querySelectorAll('video'));
+  let videos = Array.from(root.querySelectorAll('video, audio'));
   const allElements = root.querySelectorAll('*');
   for (const el of allElements) {
     if (el.shadowRoot) {
       videos = videos.concat(getAllVideos(el.shadowRoot));
     }
   }
+  if (root === document) {
+    for (const media of detachedMedia) {
+      if (media.isConnected) detachedMedia.delete(media);
+      else videos.push(media);
+    }
+  }
   return videos;
+}
+
+/**
+ * Takes media that page-media.js saw playing outside the document. Ended media
+ * is dropped; playing it again goes through play() and announces it again.
+ */
+function handleDetachedMedia(event) {
+  const media = event.relatedTarget;
+  if (!(media instanceof HTMLMediaElement) || media.isConnected || detachedMedia.has(media)) return;
+  detachedMedia.add(media);
+  media.addEventListener('ended', () => detachedMedia.delete(media), { once: true });
+  monitorVideoElements();
 }
 
 let isAtLiveEdge = false;
@@ -481,6 +500,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 // Initialize
 applySavedSpeed();
 monitorVideoElements();
+// Event names shared with page-media.js.
+document.addEventListener('simple-video-speed-controller:detached-media', handleDetachedMedia);
+document.dispatchEvent(new Event('simple-video-speed-controller:request-detached-media'));
 
 // Periodic check as fallback
 setInterval(() => {

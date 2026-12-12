@@ -16,6 +16,7 @@ const chromeRuntimeEntries = [
   'kofi_symbol.svg',
   'localization.js',
   'manifest.json',
+  'page-media.js',
   'popup-polish.css',
   'popup.html',
   'popup.js',
@@ -170,6 +171,24 @@ test('only Firefox and Safari receive target-specific manifest changes', () => {
     48: 'icon-48.png',
     128: 'icon-128.png'
   });
+});
+
+test('Chromium and Firefox find off-document media from the page world; Safari leaves it out', () => {
+  const pageMediaScript = {
+    matches: ['<all_urls>'],
+    js: ['page-media.js'],
+    all_frames: true,
+    run_at: 'document_start',
+    world: 'MAIN'
+  };
+  for (const target of ['chromium', 'edge', 'firefox']) {
+    const scripts = readManifest(target).content_scripts;
+    assert.deepEqual(scripts.filter(script => script.world === 'MAIN'), [pageMediaScript], target);
+  }
+  const safariScripts = readManifest('safari').content_scripts;
+  assert.equal(safariScripts.length, 1);
+  assert.equal(safariScripts[0].world, undefined);
+  assert.equal(safariScripts.some(script => script.js.includes('page-media.js')), false);
 });
 
 test('Safari artifact contains only its user-initiated Apple app actions', () => {
