@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "Speed up or slow down video on YouTube, Netflix, courses and more. Each site keeps its own speed. Hold a key for a temporary boost.",
+    "message": "Speed up video and audio on YouTube, Netflix, Spotify, podcasts and courses. Each site keeps its own speed. Hold a key to boost.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

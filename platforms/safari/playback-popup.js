@@ -20,7 +20,7 @@ function updateSafariPlaybackLimits(results) {
   });
   const customInput = document.getElementById('customSpeed');
   customInput.max = String(Number.isFinite(safariPopupMaximum) ? safariPopupMaximum : 16);
-  document.getElementById('speedUp').disabled = currentSpeed >= safariPopupMaximum;
+  document.getElementById('speedUp').disabled = getDisplayedCustomSpeed() >= safariPopupMaximum;
   const notice = document.getElementById('safariPlaybackNotice');
   notice.hidden = counts.nativeHlsCount === 0;
   notice.textContent = getI18nMessage('nativeHlsSpeedLimited');

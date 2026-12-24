@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "Accelera o rallenta i video su YouTube, Netflix, corsi e altro. Velocità salvata per sito. Velocità temporanea con tasto premuto.",
+    "message": "Accelera video e audio su YouTube, Netflix, Spotify, podcast e corsi. Velocità salvata per sito. Tieni premuto un tasto: boost.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

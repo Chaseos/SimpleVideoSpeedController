@@ -38,7 +38,9 @@ let toastTimeout;
 let storageDebounceTimer;
 let reportedBadgeSpeed = null;
 const monitoredVideos = new WeakSet();
-const detachedMedia = new Set();
+// Media page-media.js saw play. Held weakly: kept while the page keeps it.
+const announcedMedia = new WeakSet();
+const announcedMediaRefs = new Set();
 const clearedBoostSessionIds = new Set();
 const pressedBoostKeys = new Set();
 const shortcutConfig = VideoSpeedShortcuts.getShortcutConfig(navigator);
@@ -101,24 +103,27 @@ function getAllVideos(root = document) {
     }
   }
   if (root === document) {
-    for (const media of detachedMedia) {
-      if (media.isConnected) detachedMedia.delete(media);
-      else videos.push(media);
+    // Adds announced media the search can't reach: still outside the document,
+    // or in a closed shadow root.
+    const found = new Set(videos);
+    for (const ref of announcedMediaRefs) {
+      const media = ref.deref();
+      if (!media) announcedMediaRefs.delete(ref);
+      else if (!found.has(media)) videos.push(media);
     }
   }
   return videos;
 }
 
 /**
- * Takes media that page-media.js saw playing outside the document. Ended media
- * is dropped; playing it again goes through play() and announces it again.
+ * Takes media page-media.js saw play off the page or in a shadow root. It stays
+ * tracked after it ends or moves, until the page lets go of it.
  */
-function handleDetachedMedia(event) {
-  const media = event.relatedTarget;
-  if (!(media instanceof HTMLMediaElement) || media.isConnected || detachedMedia.has(media)) return;
-  detachedMedia.add(media);
-  media.addEventListener('ended', () => detachedMedia.delete(media), { once: true });
-  monitorVideoElements();
+function handleAnnouncedMedia(media) {
+  if (announcedMedia.has(media)) return;
+  announcedMedia.add(media);
+  announcedMediaRefs.add(new WeakRef(media));
+  monitorMedia(media);
 }
 
 let isAtLiveEdge = false;
@@ -250,19 +255,20 @@ async function applySavedSpeed() {
  * Monitors and maintains speed settings for video elements
  */
 function monitorVideoElements() {
-  const videos = getAllVideos();
-  videos.forEach(video => {
-    if (!monitoredVideos.has(video)) {
-      monitoredVideos.add(video);
-      video.addEventListener('ratechange', handleRateChange);
-      video.addEventListener('play', handlePlay);
-      video.addEventListener('loadedmetadata', handleLoadedMetadata);
-      video.addEventListener('timeupdate', handleTimeUpdate);
-    }
-    
-    // Set initial speed
-    applyVideoSpeed(video);
-  });
+  getAllVideos().forEach(monitorMedia);
+}
+
+function monitorMedia(video) {
+  if (!monitoredVideos.has(video)) {
+    monitoredVideos.add(video);
+    video.addEventListener('ratechange', handleRateChange);
+    video.addEventListener('play', handlePlay);
+    video.addEventListener('loadedmetadata', handleLoadedMetadata);
+    video.addEventListener('timeupdate', handleTimeUpdate);
+  }
+
+  // Set initial speed
+  applyVideoSpeed(video);
 }
 
 // Event handlers for video elements
@@ -500,9 +506,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 // Initialize
 applySavedSpeed();
 monitorVideoElements();
-// Event names shared with page-media.js.
-document.addEventListener('simple-video-speed-controller:detached-media', handleDetachedMedia);
-document.dispatchEvent(new Event('simple-video-speed-controller:request-detached-media'));
+// Safari has no media-receiver.js.
+globalThis.VideoSpeedMediaReceiver?.connect(handleAnnouncedMedia);
 
 // Periodic check as fallback
 setInterval(() => {

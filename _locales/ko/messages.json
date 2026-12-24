@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "YouTube, Netflix, 온라인 강의 등의 동영상을 빠르게 또는 느리게 재생하세요. 사이트별로 속도를 기억하고, 키를 누르고 있는 동안 임시 재생 속도를 사용할 수 있습니다.",
+    "message": "YouTube, Netflix, Spotify, 팟캐스트, 온라인 강의 등의 동영상과 오디오를 빠르게 재생하세요. 사이트별로 속도를 기억하고, 키를 누르고 있는 동안 임시 재생 속도를 사용할 수 있습니다.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

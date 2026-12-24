@@ -29,6 +29,7 @@ const chromeRuntimeFiles = [
   'kofi_symbol.svg',
   'localization.js',
   'manifest.json',
+  'media-receiver.js',
   'page-media.js',
   'popup-polish.css',
   'popup.html',
@@ -251,7 +252,9 @@ function createFirefoxManifest() {
   };
   manifest.browser_specific_settings ??= {};
   manifest.browser_specific_settings.gecko ??= {};
-  manifest.browser_specific_settings.gecko_android = {};
+  manifest.browser_specific_settings.gecko_android = {
+    strict_min_version: manifest.browser_specific_settings.gecko.strict_min_version
+  };
 
   return manifest;
 }
@@ -269,7 +272,7 @@ function createSafariManifest() {
   manifest.host_permissions = ['<all_urls>'];
   // Safari's manifest content scripts only gain world MAIN after the app's
   // iOS 16 / macOS 13 minimum, so off-document media detection stays off there.
-  manifest.content_scripts = manifest.content_scripts.filter(script => script.world !== 'MAIN');
+  manifest.content_scripts = manifest.content_scripts.filter(script => script.js.includes('content.js'));
   manifest.content_scripts[0].js.unshift('playback-policy.js');
   manifest.icons = {
     16: 'icon-16.png',
@@ -551,15 +554,13 @@ function createSafariPopupScript() {
     'popup content-script messaging function'
   );
   script = replaceRequired(script, 'function updateUI(speed) {',
-    'function updateUI(speed) {\n  speed = safariDisplayedSpeed(speed);\n  document.getElementById("speedUp").disabled = speed >= safariPopupMaximum;',
+    'function updateUI(speed) {\n  speed = safariDisplayedSpeed(speed);\n  document.getElementById("speedUp").disabled = getDisplayedCustomSpeed() >= safariPopupMaximum;',
     'Safari effective speed display');
   script = replaceRequired(script, 'async function handleSpeedChange(speed) {',
     'async function handleSpeedChange(speed) {\n  speed = safariDisplayedSpeed(speed);',
     'Safari popup speed limit');
-  script = replaceRequired(script, '(currentSpeed + 0.05)',
-    '(safariDisplayedSpeed(currentSpeed) + 0.05)', 'Safari speed increment');
-  script = replaceRequired(script, '(currentSpeed - 0.05)',
-    '(safariDisplayedSpeed(currentSpeed) - 0.05)', 'Safari speed decrement');
+  script = replaceRequired(script, 'return customSpeed ?? currentSpeed;',
+    'return safariDisplayedSpeed(customSpeed ?? currentSpeed);', 'Safari custom speed display');
   script += `\n${safariPlaybackPopup}\n`;
   script += `
 

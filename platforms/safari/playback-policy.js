@@ -37,7 +37,9 @@ function safariPlaybackPolicy(operation, value) {
   for (const video of videos) {
     const limit = nativeHlsLimit(video);
     if (limit) nativeHlsCount++;
-    else if (video.readyState >= 1) otherVideoCount++;
+    // Idle audio, such as a player's sound effects, doesn't lift the tab-wide cap.
+    else if (video.readyState >= 1 &&
+        (video.tagName !== 'AUDIO' || (!video.paused && !video.ended))) otherVideoCount++;
     if (operation === 'apply' && Number.isFinite(value) && value > 0) {
       const speed = Math.min(value, limit ?? Infinity);
       if (video.playbackRate !== speed) video.playbackRate = speed;

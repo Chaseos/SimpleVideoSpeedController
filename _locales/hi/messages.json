@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "YouTube, Netflix, कोर्स आदि पर वीडियो तेज़ या धीमा करें। हर साइट की स्पीड याद रहती है। कुछ देर तेज़ चलाने के लिए शॉर्टकट दबाए रखें।",
+    "message": "YouTube, Netflix, Spotify, पॉडकास्ट, कोर्स पर वीडियो व ऑडियो तेज़ करें। हर साइट की स्पीड याद रहती है। बूस्ट के लिए कुंजी दबाए रखें।",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

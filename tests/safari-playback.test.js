@@ -43,13 +43,23 @@ test('serialized Safari scripting fallback caps only native HLS, including insid
   const native = video('https://cdn.example/playlist.m3u8');
   const mse = video('blob:https://example.com/media');
   const unknown = video('https://cdn.example/opaque');
-  const context = vm.createContext({ URL, document: tree([mse, unknown], [{ shadowRoot: tree([native]) }]) });
+  const audio = video('https://cdn.example/sound.mp3', { tagName: 'AUDIO', paused: true, ended: false });
+  const context = vm.createContext({ URL, document: tree([mse, unknown, audio], [{ shadowRoot: tree([native]) }]) });
   vm.runInContext(`this.runPolicy = ${policy.toString()}`, context);
+  // Idle audio gets the speed but doesn't count as media that lifts the tab-wide cap.
   assert.equal(JSON.stringify(context.runPolicy('inspect')), JSON.stringify({ nativeHlsCount: 1, otherVideoCount: 2 }));
   context.runPolicy('apply', 3);
-  assert.deepEqual([native.playbackRate, mse.playbackRate, unknown.playbackRate], [2, 3, 3]);
+  assert.deepEqual([native.playbackRate, mse.playbackRate, unknown.playbackRate, audio.playbackRate], [2, 3, 3, 3]);
   context.runPolicy('apply', 1.5);
-  assert.deepEqual([native.playbackRate, mse.playbackRate, unknown.playbackRate], [1.5, 1.5, 1.5]);
+  assert.deepEqual([native.playbackRate, mse.playbackRate, unknown.playbackRate, audio.playbackRate], [1.5, 1.5, 1.5, 1.5]);
+
+  const nativeWithAudio = vm.createContext({ URL, document: tree([video('https://cdn.example/b.m3u8'), audio]) });
+  vm.runInContext(`this.runPolicy = ${policy.toString()}`, nativeWithAudio);
+  assert.equal(nativeWithAudio.runPolicy('controlSpeed', 3), 2);
+  audio.paused = false;
+  assert.equal(nativeWithAudio.runPolicy('controlSpeed', 3), 3, 'playing audio lifts the cap');
+  audio.ended = true;
+  assert.equal(nativeWithAudio.runPolicy('controlSpeed', 3), 2);
 });
 
 test('Safari popup restricts native-only tabs, leaves mixed and unknown tabs available, and clears stale limits', async () => {
@@ -70,7 +80,7 @@ test('Safari popup restricts native-only tabs, leaves mixed and unknown tabs ava
       scripting: { executeScript: async () => { throw new Error('No permission'); } }
     },
     SafariPlaybackPolicy: policy,
-    VideoSpeedLocalization: { formatNumberForInput: String },
+    VideoSpeedLocalization: { formatNumberForInput: String, formatPlaybackRate: String },
     console, setInterval() {}, setTimeout() {}, clearTimeout() {}
   });
   vm.runInContext(fs.readFileSync(path.join(root, 'dist/safari/popup.js'), 'utf8'), context);
@@ -81,6 +91,10 @@ test('Safari popup restricts native-only tabs, leaves mixed and unknown tabs ava
   assert.equal(elements.speedUp.disabled, true);
   assert.deepEqual(buttons.map(button => button.disabled), [false, false, true, true]);
   assert.equal(elements.safariPlaybackNotice.hidden, false);
+  vm.runInContext('customSpeed = 5; updateUI(currentSpeed)', context);
+  assert.equal(elements.customSpeed.value, '2');
+  assert.equal(vm.runInContext('customSpeed', context), 5, 'the cap leaves the saved speed alone');
+  vm.runInContext('customSpeed = null', context);
   await context.handleSpeedChange(16);
   assert.equal(elements.customSpeed.value, '2');
   assert.equal(vm.runInContext('boostSpeed', context), 3, 'global boost preference is untouched');

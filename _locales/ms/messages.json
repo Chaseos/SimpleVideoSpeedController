@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "Laraskan kelajuan video di YouTube, Netflix, kursus, dll. Kelajuan disimpan ikut laman web. Tahan kekunci untuk kelajuan sementara.",
+    "message": "Cepatkan video dan audio di YouTube, Netflix, Spotify, podcast, kursus. Kelajuan disimpan ikut laman. Tahan kekunci untuk boost.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

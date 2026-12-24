@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "سرّع الفيديو أو أبطئه على YouTube وNetflix والدورات التعليمية وغيرها. تُحفظ سرعة كل موقع. اضغط مع الاستمرار على مفتاح لسرعة مؤقتة.",
+    "message": "سرّع الفيديو والصوت على YouTube وNetflix وSpotify والبودكاست والدورات. تُحفظ سرعة كل موقع. اضغط مع الاستمرار على مفتاح لتسريع مؤقت.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "Versnel of vertraag video op YouTube, Netflix en cursussites. Onthoudt snelheid per site. Houd een toets vast: tijdelijke snelheid.",
+    "message": "Versnel video en audio op YouTube, Netflix, Spotify, podcasts en cursussen. Snelheid per site onthouden. Houd een toets vast: boost.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

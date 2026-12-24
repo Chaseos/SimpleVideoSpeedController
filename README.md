@@ -23,8 +23,9 @@ After installing or updating the extension, reload any already-open video tabs. 
 
 - **Broad HTML5 video support:** Works across streaming sites, course platforms, social media, and other websites that use HTML5 video.
 - **Embedded and dynamic video support:** Controls videos in embedded frames, videos added after a page loads, and videos inside open shadow DOMs.
+- **Audio and hidden players:** Also controls HTML5 audio, and media a player keeps off the page, such as Spotify's web player for songs, audio podcasts and video podcasts. In Safari, hidden players aren't supported yet, but audio on the page is.
 - **Per-site speed memory:** Saves and reapplies a separate playback speed for each domain using browser sync storage.
-- **Precise speed control:** Choose a 0.5x–3x preset, enter a custom speed from 0.1x–16x, or fine-tune in 0.05x steps.
+- **Precise speed control:** Choose a 0.5x–3x preset, enter a custom speed from 0.1x–16x, or fine-tune it in 0.05x steps. Each site keeps its own custom speed in the box, so **Set** returns to it after using a preset.
 - **Temporary Boost:** Choose a boost speed and letter key, then hold the platform shortcut to use that speed temporarily. Releasing the shortcut restores the previous speed, including for videos across frames in the active tab.
 - **Speed lock:** Reapplies the selected speed when a player starts, loads new media, or tries to change its own playback rate. At 1x, the site's own player keeps control, so its speed menu and live catch-up keep working.
 - **YouTube live-edge handling:** Returns playback to 1x at the live edge to avoid repeated buffering and catch-up loops.
@@ -89,7 +90,7 @@ The build produces browser-specific unpacked extensions and ZIP archives:
 
 - `dist/chromium` and `dist/simple-video-speed-controller-chromium.zip` for Chrome, Opera, and Whale
 - `dist/edge` and `dist/simple-video-speed-controller-edge.zip` for Microsoft Edge, identical to the Chromium package except for its gray icons, which stay visible on light and dark themes
-- `dist/firefox` and `dist/simple-video-speed-controller-firefox.zip` for Firefox desktop and Android
+- `dist/firefox` and `dist/simple-video-speed-controller-firefox.zip` for Firefox desktop and Android, version 128 or later
 - `dist/safari` and `dist/simple-video-speed-controller-safari.zip` as the web-extension resources embedded in the Apple app
 
 Store listings use the `extensionStoreName` and `extensionStoreDescription` locale keys, limited to 45 and 132 characters. The Safari package keeps the shorter `appName` and `appDescription`.

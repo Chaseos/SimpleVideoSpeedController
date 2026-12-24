@@ -16,6 +16,7 @@ const chromeRuntimeEntries = [
   'kofi_symbol.svg',
   'localization.js',
   'manifest.json',
+  'media-receiver.js',
   'page-media.js',
   'popup-polish.css',
   'popup.html',
@@ -148,7 +149,9 @@ test('only Firefox and Safari receive target-specific manifest changes', () => {
 
   assert.equal(firefox.background.service_worker, undefined);
   assert.deepEqual(firefox.background.scripts, ['background.js']);
-  assert.deepEqual(firefox.browser_specific_settings.gecko_android, {});
+  assert.deepEqual(firefox.browser_specific_settings.gecko_android, { strict_min_version: '128.0' });
+  // The first Firefox to run manifest content scripts in the page's world.
+  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, '128.0');
   assert.deepEqual(firefox.browser_specific_settings.gecko.data_collection_permissions.required, ['none']);
   assert.deepEqual(firefox.icons, {
     16: 'icon-16.png',
@@ -184,6 +187,9 @@ test('Chromium and Firefox find off-document media from the page world; Safari l
   for (const target of ['chromium', 'edge', 'firefox']) {
     const scripts = readManifest(target).content_scripts;
     assert.deepEqual(scripts.filter(script => script.world === 'MAIN'), [pageMediaScript], target);
+    const receiver = scripts.find(script => script.js.includes('media-receiver.js'));
+    assert.equal(receiver.run_at, 'document_start', target);
+    assert.equal(receiver.world, undefined, target);
   }
   const safariScripts = readManifest('safari').content_scripts;
   assert.equal(safariScripts.length, 1);

@@ -117,6 +117,28 @@ input {
   -webkit-text-fill-color: transparent;
 }
 
+#playingSpeed {
+  align-items: center;
+  color: var(--text-muted);
+  direction: ltr;
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+#playingSpeed[hidden] {
+  display: none;
+}
+
+#playingSpeed::before {
+  border-block: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  content: "";
+}
+
 .speed-button:hover {
   background: #416fc0;
   border-color: rgba(169, 196, 241, 0.48);

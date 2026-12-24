@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "YouTube、Netflix、オンライン講座などの動画を倍速・スロー再生。サイトごとに速度を記憶します。キーを押している間だけ別の速度で再生できます。",
+    "message": "YouTube、Netflix、Spotify、ポッドキャスト、オンライン講座などの動画や音声を倍速再生。サイトごとに速度を記憶します。キーを押している間だけ別の速度で再生できます。",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

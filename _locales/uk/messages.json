@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "Змінюйте швидкість відео: YouTube, Netflix, курси. Зберігає швидкість для кожного сайту. Утримуйте клавішу для тимчасової швидкості.",
+    "message": "Пришвидшуйте відео й аудіо: YouTube, Netflix, Spotify, подкасти, курси. Окрема швидкість для кожного сайту. Утримуйте клавішу: буст.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

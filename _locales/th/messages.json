@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "เร่งหรือลดความเร็ววิดีโอบน YouTube, Netflix, คอร์สออนไลน์ และอื่น ๆ จำความเร็วแยกตามเว็บไซต์ กดปุ่มค้างไว้เพื่อใช้ความเร็วชั่วคราว",
+    "message": "เร่งความเร็ววิดีโอและเสียงบน YouTube, Netflix, Spotify, พอดแคสต์ และคอร์ส จำความเร็วแยกตามเว็บไซต์ กดปุ่มค้างไว้เพื่อเร่งชั่วคราว",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

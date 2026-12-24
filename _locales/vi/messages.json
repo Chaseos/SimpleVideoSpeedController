@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "Tăng giảm tốc độ video trên YouTube, Netflix, khóa học... Tự động lưu tốc độ theo trang web. Nhấn giữ phím để dùng tốc độ tạm thời.",
+    "message": "Tăng tốc video, âm thanh trên YouTube, Netflix, Spotify, podcast, khóa học. Tự lưu tốc độ theo trang. Giữ phím để tăng tốc tạm thời.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

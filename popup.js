@@ -8,6 +8,13 @@ const REVIEW_URLS = {
   whale: 'https://store.whale.naver.com/detail/fkcbnblnjclbfnkkhnmoaelklgfiigbc'
 };
 let currentSpeed = 1;
+// The site's saved custom speed, or null until one is set.
+let customSpeed = null;
+// Every site's saved custom speed, or null until loaded.
+let customSpeeds = null;
+let customSpeedEdited = false;
+let customSpeedSaveTimer = null;
+let customSpeedSavePending = false;
 let currentDomain = '';
 let storageDebounceTimer;
 let boostStorageDebounceTimer;
@@ -263,8 +270,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   // Load and apply saved speed for current domain
   try {
-    const data = await chrome.storage.sync.get('domainSpeeds');
+    const data = await chrome.storage.sync.get(['domainSpeeds', 'customSpeeds']);
     const domainSpeeds = data.domainSpeeds || {};
+    customSpeeds = data.customSpeeds || {};
+    customSpeed = customSpeeds[currentDomain] ?? null;
     const savedSpeed = domainSpeeds[currentDomain];
     if (savedSpeed) {
       currentSpeed = savedSpeed;
@@ -460,15 +469,13 @@ function setupEventListeners() {
     });
   });
 
-  // Arrow button listeners for fine-tuning speed
+  // Arrow buttons step the custom speed shown in the box
   document.getElementById('speedUp').addEventListener('click', () => {
-    const newSpeed = Math.round((currentSpeed + 0.05) * 100) / 100;
-    handleSpeedChange(newSpeed);
+    setCustomSpeed(getDisplayedCustomSpeed() + 0.05);
   });
 
   document.getElementById('speedDown').addEventListener('click', () => {
-    const newSpeed = Math.max(0.1, Math.round((currentSpeed - 0.05) * 100) / 100);
-    handleSpeedChange(newSpeed);
+    setCustomSpeed(getDisplayedCustomSpeed() - 0.05);
   });
 
   // Custom speed input controls
@@ -477,14 +484,20 @@ function setupEventListeners() {
   
   if (setCustomSpeedBtn && customSpeedInput) {
     customSpeedInput.addEventListener('input', () => {
+      customSpeedEdited = true;
       updateSpeedInputDisplay(customSpeedInput);
     });
 
     const commitCustomSpeedInput = () => {
+      if (customSpeed !== null && !customSpeedEdited) {
+        handleSpeedChange(customSpeed);
+        return true;
+      }
+
       const speed = parseFloat(customSpeedInput.value);
       if (!speed || speed <= 0) return false;
 
-      handleSpeedChange(speed);
+      setCustomSpeed(speed);
       return true;
     };
 
@@ -497,12 +510,20 @@ function setupEventListeners() {
         commitCustomSpeedInput();
       }
     });
-    customSpeedInput.addEventListener('blur', commitCustomSpeedInput);
+    // Leaving the box without editing it must not switch away from a preset.
+    customSpeedInput.addEventListener('blur', () => {
+      if (!customSpeedEdited || !commitCustomSpeedInput()) updateUI(currentSpeed);
+    });
   }
+
+  // Closing the popup must not drop a save that is still waiting.
+  window.addEventListener('pagehide', flushCustomSpeedSave);
+  document.addEventListener('visibilitychange', flushCustomSpeedSave);
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'sync') return;
+  if (changes.customSpeeds) customSpeeds = changes.customSpeeds.newValue || {};
   if (changes.temporaryBoostSpeed) {
     boostSpeed = normalizeBoostSpeed(changes.temporaryBoostSpeed.newValue);
   }
@@ -520,17 +541,64 @@ chrome.storage.onChanged.addListener((changes, area) => {
  */
 function updateUI(speed) {
   // Update preset button highlights
+  let isPreset = false;
   document.querySelectorAll('.speed-button').forEach(button => {
-    const buttonSpeed = parseFloat(button.dataset.speed);
-    button.classList.toggle('selected', buttonSpeed === speed);
+    const selected = parseFloat(button.dataset.speed) === speed;
+    button.classList.toggle('selected', selected);
+    isPreset ||= selected;
   });
 
-  // Update custom speed input
+  // Keyboard shortcuts can reach speeds that no button or box shows
+  const playingSpeed = document.getElementById('playingSpeed');
+  if (playingSpeed) {
+    playingSpeed.hidden = isPreset || speed === getDisplayedCustomSpeed();
+    playingSpeed.textContent = formatPlaybackRate(speed);
+  }
+
+  // The box keeps the site's custom speed when another speed is playing
   const customSpeedInput = document.getElementById('customSpeed');
   if (customSpeedInput) {
-    customSpeedInput.value = formatSpeed(speed);
+    customSpeedInput.value = formatSpeed(getDisplayedCustomSpeed());
+    customSpeedEdited = false;
     updateSpeedInputDisplay(customSpeedInput);
   }
+}
+
+function getDisplayedCustomSpeed() {
+  return customSpeed ?? currentSpeed;
+}
+
+/**
+ * Play at a custom speed and remember it for the current site
+ * @param {number} value - The custom speed to save and apply
+ */
+function setCustomSpeed(value) {
+  customSpeed = Math.min(16, Math.max(0.1, Math.round(value * 100) / 100));
+  handleSpeedChange(customSpeed);
+  saveCustomSpeed();
+}
+
+/**
+ * Saves at once, then groups further changes: browsers limit sync storage
+ * writes per minute, and holding + or - would exceed that.
+ */
+function saveCustomSpeed() {
+  customSpeedSavePending = true;
+  if (customSpeedSaveTimer === null) flushCustomSpeedSave();
+  clearTimeout(customSpeedSaveTimer);
+  customSpeedSaveTimer = setTimeout(() => {
+    customSpeedSaveTimer = null;
+    flushCustomSpeedSave();
+  }, 1000);
+}
+
+function flushCustomSpeedSave() {
+  if (!customSpeedSavePending || !customSpeeds || !currentDomain) return;
+  customSpeedSavePending = false;
+  customSpeeds = { ...customSpeeds, [currentDomain]: customSpeed };
+  chrome.storage.sync.set({ customSpeeds }).catch(error => {
+    console.error('Error saving custom speed:', error);
+  });
 }
 
 /**

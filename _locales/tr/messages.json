@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "YouTube, Netflix ve kurslarda video hızlandırın, yavaşlatın. Hız her site için ayrı saklanır. Geçici hız için bir tuşu basılı tutun.",
+    "message": "YouTube, Netflix, Spotify, podcast ve kurslarda video ve sesi hızlandırın. Hız site başına saklanır. Geçici hız: tuşu basılı tutun.",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {

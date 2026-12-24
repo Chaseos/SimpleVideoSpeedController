@@ -12,7 +12,7 @@
     "description": "Store listing name. Chrome, Edge and Firefox show it. Edge allows 45 characters."
   },
   "extensionStoreDescription": {
-    "message": "調快或調慢 YouTube、Netflix、線上課程等網站上的影片。為每個網站分別記住播放速度。按住快速鍵即可暫時使用其他倍速。",
+    "message": "加快 YouTube、Netflix、Spotify、Podcast、線上課程等網站上的影片和音訊播放速度。為每個網站分別記住播放速度。按住快速鍵即可暫時使用其他倍速。",
     "description": "Store listing summary, 132 characters at most"
   },
   "speedPlaceholder": {
