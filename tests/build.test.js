@@ -37,7 +37,6 @@ const safariRuntimeEntries = [
   'icon-16.png',
   'icon-48.png',
   'icon-128.png',
-  'icon.png',
   'localization.js',
   'manifest.json',
   'playback-policy.js',

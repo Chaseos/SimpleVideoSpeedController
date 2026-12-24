@@ -37,7 +37,7 @@ test('Apple targets share the expected identifiers, versions, and deployment min
   assert.match(project, /MARKETING_VERSION = 1\.21;/);
   assert.match(project, /IPHONEOS_DEPLOYMENT_TARGET = 16\.0;/);
   assert.match(project, /MACOSX_DEPLOYMENT_TARGET = 13\.0;/);
-  assert.equal((project.match(/CURRENT_PROJECT_VERSION = 10;/g) || []).length, 8);
+  assert.equal((project.match(/CURRENT_PROJECT_VERSION = 11;/g) || []).length, 8);
   assert.equal((project.match(/DEVELOPMENT_TEAM = QG4CBM3K89;/g) || []).length, 8);
   assert.equal((project.match(/com\.apple\.InAppPurchase/g) || []).length, 2);
   assert.match(
@@ -165,13 +165,15 @@ test('both apps own transaction recovery and compile the shared tested commerce 
   }
 });
 
-test('both Safari extension targets bundle every icon referenced by the manifest', () => {
-  for (const icon of ['icon-16.png', 'icon-48.png', 'icon-128.png']) {
-    assert.match(project, new RegExp(`${icon.replace('.', '\\.')} \\*\\/ = \\{isa = PBXFileReference`));
-    assert.equal(
-      (project.match(new RegExp(`${icon.replace('.', '\\.')} in Resources`, 'g')) || []).length,
-      4,
-      `${icon} should have two build-file declarations and appear in both resource phases`
-    );
+test('both Safari extension targets bundle every file in the Safari package', () => {
+  const safari = path.join(projectRoot, 'dist', 'safari');
+  const phases = [...project.matchAll(/isa = PBXResourcesBuildPhase;[\s\S]*?files = \(([\s\S]*?)\);/g)]
+    .map(match => match[1])
+    .filter(files => files.includes('content.js in Resources'));
+  assert.equal(phases.length, 2);
+  for (const file of fs.readdirSync(safari).filter(name => name !== '.DS_Store')) {
+    for (const files of phases) {
+      assert.ok(files.includes(`/* ${file} in Resources */`), `${file} is missing from an extension target`);
+    }
   }
 });

@@ -52,7 +52,6 @@ const safariRuntimeFiles = [
   'icon-16.png',
   'icon-48.png',
   'icon-128.png',
-  'icon.png',
   'localization.js',
   'manifest.json',
   'popup-polish.css',
